@@ -1129,6 +1129,18 @@ char *getcertsubject(X509 *cert) {
     return print_x509_name(X509_get_subject_name(cert));
 }
 
+/* the key exchange group the session agreed on, for the connection log lines */
+const char *tlsgroupname(SSL *ssl) {
+#if OPENSSL_VERSION_NUMBER >= 0x30200000L && !defined(LIBRESSL_VERSION_NUMBER)
+    const char *name = SSL_get0_group_name(ssl);
+
+    return name ? name : "none";
+#else
+    (void)ssl;
+    return "unknown";
+#endif
+}
+
 #if OPENSSL_VERSION_NUMBER >= 0x10100000
 static int parse_tls_version(uint8_t dtls, const char *version) {
     if (!strcasecmp("", version))

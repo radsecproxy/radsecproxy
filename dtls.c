@@ -160,9 +160,9 @@ void *dtlsservernew(void *arg) {
     accepted_tls = conf->tlsconf;
 
     if (SSL_session_reused(params->ssl)) {
-        debug(DBG_WARN, "dtlsservernew: DTLS connection from %s, client %s, PSK identity %s wtih cipher %s up",
+        debug(DBG_WARN, "dtlsservernew: DTLS connection from %s, client %s, PSK identity %s wtih cipher %s, group %s up",
               addr2string((struct sockaddr *)&params->addr, tmp, sizeof(tmp)), conf->name, conf->pskid,
-              SSL_CIPHER_get_name(SSL_get_current_cipher(params->ssl)));
+              SSL_CIPHER_get_name(SSL_get_current_cipher(params->ssl)), tlsgroupname(params->ssl));
     } else {
         while (conf) {
             if (!conf->pskid && accepted_tls == conf->tlsconf &&
@@ -171,9 +171,9 @@ void *dtlsservernew(void *arg) {
                                NULL)) {
                 subj = getcertsubject(cert);
                 if (subj) {
-                    debug(DBG_WARN, "dtlsservernew: DTLS connection from %s, client %s, subject %s, %s with cipher %s up",
+                    debug(DBG_WARN, "dtlsservernew: DTLS connection from %s, client %s, subject %s, %s with cipher %s, group %s up",
                           addr2string((struct sockaddr *)&params->addr, tmp, sizeof(tmp)), conf->name, subj,
-                          SSL_get_version(params->ssl), SSL_CIPHER_get_name(SSL_get_current_cipher(params->ssl)));
+                          SSL_get_version(params->ssl), SSL_CIPHER_get_name(SSL_get_current_cipher(params->ssl)), tlsgroupname(params->ssl));
                     free(subj);
                 }
                 X509_free(cert);
@@ -484,8 +484,9 @@ int dtlsconnect(struct server *server, int timeout, int reconnect) {
 
             if (server->conf->pskid && server->conf->pskkey) {
                 if (SSL_session_reused(server->ssl)) {
-                    debug(DBG_WARN, "dtlsconnect: DTLS connection to %s (%s port %s), PSK identity %s with cipher %s up",
-                          server->conf->name, hp->host, hp->port, server->conf->pskid, SSL_CIPHER_get_name(SSL_get_current_cipher(server->ssl)));
+                    debug(DBG_WARN, "dtlsconnect: DTLS connection to %s (%s port %s), PSK identity %s with cipher %s, group %s up",
+                          server->conf->name, hp->host, hp->port, server->conf->pskid, SSL_CIPHER_get_name(SSL_get_current_cipher(server->ssl)),
+                          tlsgroupname(server->ssl));
                     break;
                 } else {
                     debug(DBG_ERR, "dtlsconnect: DTLS PSK set for %s (%s port %s) but not used in session, rejecting connection",
@@ -503,7 +504,9 @@ int dtlsconnect(struct server *server, int timeout, int reconnect) {
             if (verifyconfcert(cert, server->conf, hp->host, server->dynamiclookuparg)) {
                 subj = getcertsubject(cert);
                 if (subj) {
-                    debug(DBG_WARN, "dtlsconnect: DTLS connection to %s (%s port %s), subject %s up", server->conf->name, hp->host, hp->port, subj);
+                    debug(DBG_WARN, "dtlsconnect: DTLS connection to %s (%s port %s), subject %s, %s with cipher %s, group %s up",
+                          server->conf->name, hp->host, hp->port, subj,
+                          SSL_get_version(server->ssl), SSL_CIPHER_get_name(SSL_get_current_cipher(server->ssl)), tlsgroupname(server->ssl));
                     free(subj);
                 }
                 X509_free(cert);
