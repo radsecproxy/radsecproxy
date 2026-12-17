@@ -3,6 +3,14 @@ unreleased changes
 	- Support wildcard certificates (#149)
 	- Support NAIRealm subjectAltName for dynamic discovery
 	- Global option to require Message-Authenticator on all clients and servers
+	- Reverse CoA: route CoA/Disconnect-Request from a server down to the client (#186)
+	- CoA/Disconnect-Request proxying by Operator-Name to coaServer blocks (#206)
+	- Operator-NAS-Identifier for reverse CoA routing
+	- Reach idle udp clients for reverse CoA from their client block
+	- Optional fallback of client CoA to the reverse CoA routes (reverseCoAFallback)
+	- Reverse CoA: try first the connection that has carried the request's
+	  Operator-NAS-Identifier, NAS-Identifier or address (ReverseCoAIdentifierRouting,
+	  ReverseCoAMaxIdentifiers)
 
 	Misc:
 	- Prevent TLS connections to self
@@ -15,6 +23,9 @@ unreleased changes
 
 	Bug Fixes:
 	- Fix failing authenticator validation (race condition) closes TLS connection (#208)
+	- Reverse CoA: leave Proxy-State out at the final hop and restore the originator's
+	  on every answer, the proxy's own 502 included
+	- Reverse CoA: a response that fails validation no longer closes the connection
 
 2026-11-13 1.11.5
 	Bug Fixes:
