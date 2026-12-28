@@ -22,7 +22,7 @@ A line is ignored if it is empty, only consists of whitespace, or if the first
 non-whitespace character is a #. The configuration is generally case
 insensitive, but in some cases the option values (see below) are not.
 
-There are two types of configuration structures than can be used. The first and
+There are two types of configuration structures that can be used. The first and
 simplest are lines on the format \fIoption value\fR. That is, an option name,
 see below for a list of valid options, followed by whitespace (at least one
 space or tab character), followed by a value. Note that if the value contains
